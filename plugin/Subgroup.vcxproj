@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -344,6 +344,10 @@
            very same dialog into a standalone executable and show it. -->
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Source\HostLook.cpp">
+      <!-- Like SubgroupAbout.cpp, free of every Illustrator include. -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Source\SubgroupPlugin.cpp" />
     <ClCompile Include="Source\SubgroupSuites.cpp" />
     <ClCompile Include="$(AISDK)\samplecode\common\source\AppContext.cpp">
@@ -406,6 +410,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\DialogPlacement.h" />
+    <ClInclude Include="Source\HostLook.h" />
     <ClInclude Include="Source\SubgroupAbout.h" />
     <ClInclude Include="Source\SubgroupID.h" />
     <ClInclude Include="Source\SubgroupPlugin.h" />

@@ -157,6 +157,8 @@ AboutHarness.exe /report:<file>  append where the dialog landed, then close it
 The harness `#include`s the plugin's dialog template rather than copying it. A
 copy would stop being evidence about what ships.
 
+The window wears Illustrator's own look, shared with *LiveShear* and *FreeDistort+* through *plugin/Source/HostLook.cpp*: its text is in *Adobe Clean UX*, the typeface Illustrator carries in its *dvaui.dll*, and *OK* is drawn as Illustrator's default button, rounded and filled in the accent color. Nothing of Adobe's is copied in; both are read or drawn at run time, and the window keeps Segoe UI and a flat button when they cannot be. The harness reads the typeface from the installed Illustrator, found through its `App Paths` registry entry, so it needs Illustrator installed to show the real look.
+
 `build.cmd` needs a working directory that *cmd.exe* can change into, which a path containing characters outside the system codepage is not. *tools/probe-about-placement.ps1* sidesteps that by staging the sources into a plain-ASCII directory and driving the compiler from PowerShell, so it runs wherever the repository happens to live.
 
 ### Where the window opens
