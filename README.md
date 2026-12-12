@@ -7,19 +7,13 @@ An Adobe Illustrator plugin for two things Illustrator refuses to do:
 - **align a group's contents to one object inside it** — selecting all of them
   *is* selecting the group, so *Align* has nothing to align to.
 
-Windows x64, built against the Illustrator 2026 SDK, tested on 30.7.
+Windows x64, built against the Illustrator 2026 SDK, tested on 30.7. The same build also loads in Illustrator 2027 (31.0.1), where a hand test on 2026-12-12 found it behaving as expected.
 
 ## Install
 
-Put *Subgroup.aip* in *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30*, point
-*Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that
-folder, and restart Illustrator. No admin rights; deleting the *.aip*
-uninstalls it.
+Put *Subgroup.aip* in the folder for your Illustrator, *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30* for Illustrator 2026 or *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31* for Illustrator 2027, point *Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that folder, and restart Illustrator. No admin rights; deleting the *.aip* uninstalls it.
 
-The *30* is Illustrator 2026's version number, and next year's Illustrator gets
-its own folder beside it: a plugin built against one year's SDK is not
-guaranteed to load in another, and one built for Illustrator 2026 does not load
-in Illustrator 2025.
+The number is Illustrator's version number. The same file serves both versions; with both installed, put a copy in each folder and set the preference once in each Illustrator. It does not load in Illustrator 2025.
 
 **Share that folder with your other Illustrator plugins.** Illustrator has only
 one Additional Plug-ins Folder, so giving each plugin a folder of its own means
