@@ -21,7 +21,8 @@ INSTALL
      The number is Illustrator's version number. The same file serves both
      versions; with both installed, put a copy in each folder. It does not
      load in Illustrator 2025.
-  2. Illustrator > Preferences > Plug-ins & Scratch Disks, and point
+     Create that folder if it is not there.
+  2. Open Edit > Preferences > Plug-ins & Scratch Disks, and point
      "Additional Plug-ins Folder" at that folder. Each Illustrator version
      keeps its own preference.
   3. Restart Illustrator.
@@ -30,6 +31,10 @@ INSTALL
   Additional Plug-ins Folder, not a list, so giving each plugin a folder of
   its own means pointing the preference at the newest one silently stops the
   rest from loading. Everything in the one folder loads.
+
+  Install only one copy. The same file in both Illustrator's own Plug-ins
+  folder and the additional folder makes Illustrator ignore the additional
+  folder entirely.
 
   No admin rights are needed. Deleting the .aip uninstalls it. Replacing the
   file needs Illustrator fully closed — it holds the plugin open while running.
@@ -47,8 +52,9 @@ WHAT YOU GET
                                siblings move to meet it
 
 SHORTCUTS
-  All five commands are assignable under Edit > Keyboard Shortcuts… > Menu
-  Commands > Object > Subgroup, like any other menu command.
+  Every command, the seven alignments included, is assignable under Edit >
+  Keyboard Shortcuts… > Menu Commands > Object > Subgroup, like any other menu
+  command.
 
   Nest Down is the one worth a key. Giving it Ctrl+G makes grouping simply start
   working where Illustrator declines; Illustrator will warn that Ctrl+G belongs

@@ -12,7 +12,7 @@ An Illustrator plugin cannot be built without the Adobe Illustrator SDK, and
 the resulting binary is not merely linked against it. Adobe ships the plugin
 entry point, the message dispatch loop, and the suite acquisition as *source*,
 in samplecode/common/, and every plugin compiles that source into itself. In a
-release build of Subgroup, seven of the nine object files are Adobe's:
+release build of Subgroup, seven of the object files are Adobe's:
 
     Main.obj  Plugin.obj  Suites.obj  AppContext.obj  IllustratorSDK.obj
     IAIUnicodeString.obj  SDKAboutPluginsHelper.obj

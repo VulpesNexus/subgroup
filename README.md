@@ -2,29 +2,22 @@
 
 An Adobe Illustrator plugin for two things Illustrator refuses to do:
 
-- **nest a group inside itself** — *Ctrl+G* does nothing when the selection is
-  already a whole group, which is why subgrouping "needs a third object";
-- **align a group's contents to one object inside it** — selecting all of them
-  *is* selecting the group, so *Align* has nothing to align to.
+- **nest a group inside itself** — *Ctrl+G* does nothing when the selection is already a whole group, which is why subgrouping "needs a third object";
+- **align a group's contents to one object inside it** — selecting all of them *is* selecting the group, so *Align* has nothing to align to.
 
 Windows x64, built against the Illustrator 2026 SDK, tested on 30.7. The same build also loads in Illustrator 2027 (31.0.1), where a hand test on 2026-12-12 found it behaving as expected.
 
 ## Install
 
-Put *Subgroup.aip* in the folder for your Illustrator, *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30* for Illustrator 2026 or *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31* for Illustrator 2027, point *Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that folder, and restart Illustrator. No admin rights; deleting the *.aip* uninstalls it.
+Put *Subgroup.aip* in the folder for your Illustrator, *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30* for Illustrator 2026 or *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31* for Illustrator 2027, creating it if it is not there. Point *Edit > Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that folder, and restart Illustrator. No admin rights; deleting the *.aip* uninstalls it.
 
 The number is Illustrator's version number. The same file serves both versions; with both installed, put a copy in each folder and set the preference once in each Illustrator. It does not load in Illustrator 2025.
 
-**Share that folder with your other Illustrator plugins.** Illustrator has only
-one Additional Plug-ins Folder, so giving each plugin a folder of its own means
-that pointing the preference at the newest one silently stops the rest from
-loading. Everything in the one folder loads.
+**Share that folder with your other Illustrator plugins.** Illustrator has only one Additional Plug-ins Folder, so giving each plugin a folder of its own means that pointing the preference at the newest one silently stops the rest from loading. Everything in the one folder loads. Install only one copy: with the same file in both Illustrator's own *Plug-ins* folder and this one, Illustrator ignores this whole folder.
 
-Prebuilt binary: [*install/*](install), or the
-[latest release](../../releases/latest).
+Prebuilt binary: [*install/*](install), or the [latest release](../../releases/latest).
 
-Replacing the file needs Illustrator fully closed — it holds the plugin open
-while running.
+Replacing the file needs Illustrator fully closed — it holds the plugin open while running.
 
 ## Use
 
@@ -38,80 +31,47 @@ Everything is under *Object > Subgroup*.
 | **Nest Whole Groups** | Off, *Nest Down* declines a whole-group selection exactly as Illustrator does. On by default. |
 | **Keep New Groups Open** | Leaves a new group expanded in the *Layers* panel. Off by default, matching vanilla. |
 
-Commands gray out when they do not apply. *Align Group To Selected* needs
-exactly one child of one group selected — a whole group singles out nothing, and
-picks spread across two groups are ambiguous. Partial selection counts, so the
-*Direct Selection* tool works.
+Commands gray out when they do not apply. *Align Group To Selected* needs exactly one child of one group selected — a whole group singles out nothing, and picks spread across two groups are ambiguous. Partial selection counts, so the *Direct Selection* tool works.
 
-Ancestors of a new group are always re-expanded regardless of the toggle. Native
-grouping collapses the *topmost* ancestor rather than the new group, so artwork
-several levels down appears to vanish from the *Layers* panel.
+Ancestors of a new group are always re-expanded regardless of the toggle. Native grouping collapses the *topmost* ancestor rather than the new group, so artwork several levels down appears to vanish from the *Layers* panel.
 
 ### Shortcuts
 
-Every command is assignable under *Edit > Keyboard Shortcuts… > Menu Commands >
-Object > Subgroup*. *Nest Down* is the one worth a key: give it *Ctrl+G* and
-grouping starts working where Illustrator declines, with nothing else changed.
-Illustrator will warn that *Ctrl+G* belongs to *Object > Group*; accepting is
-safe, and clearing the assignment restores stock behavior completely.
+Every command is assignable under *Edit > Keyboard Shortcuts… > Menu Commands > Object > Subgroup*. *Nest Down* is the one worth a key: give it *Ctrl+G* and grouping starts working where Illustrator declines, with nothing else changed. Illustrator will warn that *Ctrl+G* belongs to *Object > Group*; accepting is safe, and clearing the assignment restores stock behavior completely.
 
-The plugin never touches your keyboard set itself —
-[it cannot, safely](docs/implementation-notes.md#the-shortcut-has-to-be-assigned-by-hand).
+The plugin never touches your keyboard set itself — [it cannot, safely](docs/implementation-notes.md#the-shortcut-has-to-be-assigned-by-hand).
 
 ## Build
 
-Visual Studio 2022 (*v143*) against the Illustrator 2026 SDK. The project holds
-no machine-specific path, so give it the SDK location one of three ways: a
-*/p:AISDK="&lt;path&gt;"* switch, an *AISDK* environment variable, or an
-untracked *plugin\AISDK.props*. With none set the build stops with a readable
-message.
+Visual Studio 2022 (*v143*) against the Illustrator 2026 SDK. The project holds no machine-specific path, so give it the SDK location one of three ways: a */p:AISDK="&lt;path&gt;"* switch, an *AISDK* environment variable, or an untracked *plugin\AISDK.props*. With none set the build stops with a readable message.
 
 ```
 msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AISDK="<path to SDK>"
 ```
 
-The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that
-loads into 30.7 — the v30 SDK from the Adobe Developer Console is required.
+The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that loads into 30.7 — the v30 SDK from the Adobe Developer Console is required.
 
-*tools\AboutHarness\build.cmd* builds the *About* dialog as a standalone
-executable, which is the only way to look at it outside Illustrator.
+*tools\AboutHarness\build.cmd* builds the *About* dialog as a standalone executable, which is the only way to look at it outside Illustrator.
 
-*tools\package.ps1* assembles the release zip from tracked files, taking the
-version from *VERSION* and refusing to run if *install\Subgroup.aip* was built
-from a different one.
+*tools\package.ps1* assembles the release zip from tracked files, taking the version from *VERSION* and refusing to run if *install\Subgroup.aip* was built from a different one.
 
 ## Limits
 
-- A click on nested art still resolves to the outermost group. This changes
-  structure, not what a selection means — the rule lives upstream of the
-  commands, and [nothing can reach it](docs/why-illustrator-declines.md).
-- Locked or hidden art cannot be reparented or moved. *Nest Down* stays silent
-  about it, matching vanilla; *Align Group To Selected* skips those siblings.
-- *Nest Up* needs all selected objects to share one parent. Illustrator's own
-  *Group* command already handles a cross-container selection, so that case is
-  left alone.
-- Windows x64 only as built. ARM64 configurations exist but are untested, as is
-  macOS.
+- A click on nested art still resolves to the outermost group. This changes structure, not what a selection means — the rule lives upstream of the commands, and [nothing can reach it](docs/why-illustrator-declines.md).
+- Locked or hidden art cannot be reparented or moved. *Nest Down* stays silent about it, matching vanilla; *Align Group To Selected* skips those siblings.
+- *Nest Up* needs all selected objects to share one parent. Illustrator's own *Group* command already handles a cross-container selection, so that case is left alone.
+- Windows x64 only as built. ARM64 configurations exist but are untested, as is macOS.
 
 ## Also here
 
-- [*scripts/*](scripts) — an ExtendScript version, for anyone without the SDK.
-  It does rebind *Ctrl+G*, which the plugin avoids.
-- [Why Illustrator declines](docs/why-illustrator-declines.md) — what the
-  restriction actually is, measured rather than guessed, and whether working
-  around it costs anything.
-- [Implementation notes](docs/implementation-notes.md) — four approaches that
-  look like they should work and do not, and the API traps behind them.
+- [*scripts/*](scripts) — an ExtendScript version, for anyone without the SDK. It does rebind *Ctrl+G*, which the plugin avoids.
+- [Why Illustrator declines](docs/why-illustrator-declines.md) — what the restriction actually is, measured rather than guessed, and whether working around it costs anything.
+- [Implementation notes](docs/implementation-notes.md) — four approaches that look like they should work and do not, and the API traps behind them.
 
 ## License
 
-**GPL-3.0-or-later**, with an **Adobe Illustrator SDK linking exception**
-([LICENSE](LICENSE), [LICENSE-EXCEPTION](LICENSE-EXCEPTION)).
+**GPL-3.0-or-later**, with an **Adobe Illustrator SDK linking exception** ([LICENSE](LICENSE), [LICENSE-EXCEPTION](LICENSE-EXCEPTION)).
 
-The exception is load-bearing, not boilerplate: a release build compiles seven
-of its nine object files from Adobe's sample framework, under terms GPL section
-10 forbids passing on. The repository itself vendors no Adobe code, and
-*scripts/* links nothing.
+The exception is load-bearing, not boilerplate: a release build compiles seven object files from Adobe's sample framework, under terms GPL section 10 forbids passing on. The repository itself vendors no Adobe code, and *scripts/* links nothing.
 
-Vibecoded by [Vixen420](https://github.com/VulpesNexus) in September 2026.
-Copyright © 2026 Vixen420.
+Vibecoded by [Vixen420](https://github.com/VulpesNexus) in September 2026. Copyright © 2026 Vixen420.
