@@ -32,7 +32,7 @@ Everything is under *Object > Subgroup*.
 
 | | |
 | --- | --- |
-| **Nest Down** | Adds a level of grouping *inside* the selection, including when the selection is an entire group. Anywhere else it groups exactly as Illustrator would. |
+| **Nest Down** | Adds a level of grouping *inside* the selection, including when the selection is an entire group. Anywhere else it makes the group Illustrator would make. |
 | **Nest Up** | Adds that level *around* the selection instead. Same shape, different group object left outermost — which matters if the original carries an appearance. |
 | **Align Group To Selected** | Select **one object inside a group**; its siblings move to meet it. Seven alignments, with combined-center between the horizontal and vertical triples. |
 | **Nest Whole Groups** | Off, *Nest Down* declines a whole-group selection exactly as Illustrator does. On by default. |
@@ -44,7 +44,7 @@ Ancestors of a new group are always re-expanded regardless of the toggle. Native
 
 ### Shortcuts
 
-Every command is assignable under *Edit > Keyboard Shortcuts… > Menu Commands > Object > Subgroup*. *Nest Down* is the one worth a key: give it *Ctrl+G* and grouping starts working where Illustrator declines, with nothing else changed. Illustrator will warn that *Ctrl+G* belongs to *Object > Group*; accepting is safe, and clearing the assignment restores stock behavior completely.
+Every command is assignable under *Edit > Keyboard Shortcuts… > Menu Commands > Object > Subgroup*. *Nest Down* is the one worth a key: give it *Ctrl+G* and grouping starts working where Illustrator declines. What stays different is listed under [Limits](#limits). Illustrator will warn that *Ctrl+G* belongs to *Object > Group*; accepting is safe, and clearing the assignment restores stock behavior completely.
 
 The plugin never touches your keyboard set itself — [it cannot, safely](docs/implementation-notes.md#the-shortcut-has-to-be-assigned-by-hand).
 
@@ -77,7 +77,8 @@ The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that lo
 
 - A click on nested art still resolves to the outermost group. This changes structure, not what a selection means — the rule lives upstream of the commands, and [nothing can reach it](docs/why-illustrator-declines.md).
 - Locked or hidden art cannot be reparented or moved. *Nest Down* stays silent about it, matching vanilla; *Align Group To Selected* skips those siblings.
-- Objects inside different groups cannot be grouped together. Illustrator refuses them with an alert, and *Nest Down* passes them on to Illustrator, which answers the same way.
+- Objects inside different groups cannot be grouped together, nor can an object inside a group, or one path of a compound path, with an object outside it. Illustrator refuses them with an alert, and *Nest Down* passes them on to Illustrator, which answers the same way.
+- While a text is being edited, *Nest Down* does nothing. End the editing first.
 - *Nest Up* needs all selected objects to share one parent, and otherwise does nothing. *Nest Down* also groups objects from different layers, through Illustrator's own *Group* command.
 - Windows x64 only as built. ARM64 configurations exist but are untested, as is macOS.
 
