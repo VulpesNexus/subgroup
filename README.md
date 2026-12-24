@@ -5,17 +5,24 @@ An Adobe Illustrator plugin for two things Illustrator refuses to do:
 - **nest a group inside itself** — *Ctrl+G* does nothing when the selection is already a whole group, which is why subgrouping "needs a third object";
 - **align a group's contents to one object inside it** — selecting all of them *is* selecting the group, so *Align* has nothing to align to.
 
-Windows x64, built against the Illustrator 2026 SDK, tested on 30.7. The same build also loads in Illustrator 2027 (31.0.1), where a hand test on 2026-12-12 found it behaving as expected.
+Windows x64, for Illustrator 2026 and Illustrator 2027. Each has an edition of its own: the same program, with the same version number, built against that year's SDK. What was tested for a version is on its [release page](../../releases).
 
 ## Install
 
-Put *Subgroup.aip* in the folder for your Illustrator, *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30* for Illustrator 2026 or *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31* for Illustrator 2027, creating it if it is not there. Point *Edit > Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that folder, and restart Illustrator. No admin rights; deleting the *.aip* uninstalls it.
+Take the archive for your Illustrator from the [latest release](../../releases/latest). Its name ends in the year:
 
-The number is Illustrator's version number. The same file serves both versions; with both installed, put a copy in each folder and set the preference once in each Illustrator. It does not load in Illustrator 2025.
+| Illustrator | Archive | Folder |
+| --- | --- | --- |
+| 2026 | *Subgroup-&lt;version&gt;-Illustrator-2026.zip* | *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\30* |
+| 2027 | *Subgroup-&lt;version&gt;-Illustrator-2027.zip* | *%LOCALAPPDATA%\Adobe Illustrator Plug-ins\31* |
+
+Put *Subgroup.aip* in the folder for your Illustrator, creating it if it is not there. Point *Edit > Preferences > Plug-ins & Scratch Disks > Additional Plug-ins Folder* at that folder, and restart Illustrator. No admin rights; deleting the *.aip* uninstalls it.
+
+The folder's number is Illustrator's version number. With both installed, each gets the plugin from its own archive, in its own folder, and the preference is set once in each. The plugin file has the same name in both archives, so keep them apart. The 2026 edition does not load in Illustrator 2025.
 
 **Share that folder with your other Illustrator plugins.** Illustrator has only one Additional Plug-ins Folder, so giving each plugin a folder of its own means that pointing the preference at the newest one silently stops the rest from loading. Everything in the one folder loads. Install only one copy: with the same file in both Illustrator's own *Plug-ins* folder and this one, Illustrator ignores this whole folder.
 
-Prebuilt binary: [*install/*](install), or the [latest release](../../releases/latest).
+The prebuilt plugins are also in the repository: [*install/2026*](install/2026) and [*install/2027*](install/2027).
 
 Replacing the file needs Illustrator fully closed — it holds the plugin open while running.
 
@@ -56,7 +63,7 @@ msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AIEd
 msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AIEdition=2027 /p:AISDK="<path to the 2027 SDK>"
 ```
 
-Each edition goes to a folder of its own, *plugin\output\2026\win\x64\Release* or *plugin\output\2027\win\x64\Release*. An SDK of another year is refused.
+Each edition goes to a folder of its own, *plugin\output\2026\win\x64\Release* or *plugin\output\2027\win\x64\Release*. An SDK of another year is refused. Beside the plugin, the build writes *Subgroup.build.txt*, a record of the year, the plugin's hash, and the source it was built from.
 
 The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that loads into 30.7 — the v30 or v31 SDK from the Adobe Developer Console is required.
 
@@ -64,7 +71,7 @@ The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that lo
 
 *tests\nest-down.ps1* checks which selections *Nest Down* groups itself and which it hands to Illustrator. It needs the SDK, but not Illustrator.
 
-*tools\package.ps1* assembles the release zip from tracked files, taking the version from *VERSION* and refusing to run if *install\Subgroup.aip* was built from a different one.
+*tools\package.ps1* assembles both release archives in one call, taking the version from *VERSION*. It packs the plugins in *install\2026* and *install\2027*, so commit the source, build both editions, and copy each *Subgroup.aip* and *Subgroup.build.txt* there first. It refuses to run if either one is missing, belongs to the other year, or was built from another version or an older source.
 
 ## Limits
 

@@ -16,7 +16,7 @@ plugin/AISDK.props
 *.bak
 
 # Packaged releases, staged here to be attached to a tag. The shipped binary
-# itself is tracked in install/.
+# of each edition is tracked in install/<year>/.
 dist/
 
 # Binary parked aside because Illustrator had it open; safe to delete once

@@ -437,4 +437,24 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <!-- An edition's build leaves a record beside the plugin: its year, the
+       plugin's hash, and the git tree of this folder it was built from. The
+       two editions are the same program and hardly differ as files, so
+       tools\package.ps1 tells them apart, and a current build from an older
+       one, by this record. -->
+  <Target Name="RecordEdition" AfterTargets="Build" Condition="'$(AIEdition)'!=''">
+    <Exec Command="git rev-parse HEAD:./" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="SourceTree" />
+    </Exec>
+    <Exec Command="git status --porcelain -- ." WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="SourceChanges" />
+    </Exec>
+    <PropertyGroup Condition="'$(SourceChanges)'!=''">
+      <SourceTree>modified</SourceTree>
+    </PropertyGroup>
+    <GetFileHash Files="$(OutDir)Subgroup.aip" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="PluginHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(OutDir)Subgroup.build.txt" Lines="edition $(AIEdition);sha256 $(PluginHash);source $(SourceTree)" Overwrite="true" />
+  </Target>
 </Project>

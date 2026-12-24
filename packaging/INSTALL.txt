@@ -1,6 +1,5 @@
-Subgroup {VERSION} — Adobe Illustrator plugin
-Windows x64. Built against the Illustrator 2026 SDK, tested on 30.7.
-Also loads in Illustrator 2027 (tried by hand on 31.0.1).
+Subgroup {VERSION} for Adobe Illustrator {YEAR}
+Windows x64. Built against the Illustrator {YEAR} SDK.
 
 DO NOT DOUBLE-CLICK Subgroup.aip
 
@@ -15,13 +14,11 @@ DO NOT DOUBLE-CLICK Subgroup.aip
 
 
 INSTALL
-  1. Put Subgroup.aip in the folder for your Illustrator:
-       Illustrator 2026:  %LOCALAPPDATA%\Adobe Illustrator Plug-ins\30
-       Illustrator 2027:  %LOCALAPPDATA%\Adobe Illustrator Plug-ins\31
-     The number is Illustrator's version number. The same file serves both
-     versions; with both installed, put a copy in each folder. It does not
-     load in Illustrator 2025.
-     Create that folder if it is not there.
+  1. Put Subgroup.aip in the folder for Illustrator {YEAR}:
+       %LOCALAPPDATA%\Adobe Illustrator Plug-ins\{FOLDER}
+     The number is Illustrator's version number. Create that folder if it is
+     not there. This archive is for Illustrator {YEAR} only: any other
+     Illustrator needs the archive with its own year in the name.
   2. Open Edit > Preferences > Plug-ins & Scratch Disks, and point
      "Additional Plug-ins Folder" at that folder. Each Illustrator version
      keeps its own preference.
