@@ -41,7 +41,10 @@ struct ArtObject
 };
 
 static std::vector<ArtObject*> gAll;
+static const AICommandID        kGroupId = 7;
 static int                     gNativeGroups = 0;
+static bool                    gTyping = false;
+static bool                    gKnowsGroup = true;
 static ASErr                   gNativeResult = kNoErr;
 static bool                    gEnabled = false;
 
@@ -73,6 +76,9 @@ static void PickWhole(ArtObject* a)
     for (ArtObject* k : a->kids) PickWhole(k);
 }
 
+/* As AIArt.h describes a path with only some segments selected. Illustrator 2026
+   and 2027 report such a path the way PickWhole leaves it, at least when a script
+   selects the segments. */
 static void PickPart(ArtObject* a) { a->attr = kArtSelected; }
 
 /* ------------------------------------------------- the suites it needs -- */
@@ -156,11 +162,20 @@ static AIErr GetBooleanPreference(const char*, const char*, AIBoolean* value)
 static AIErr EnableItem(AIMenuItemHandle)  { gEnabled = true;  return kNoErr; }
 static AIErr DisableItem(AIMenuItemHandle) { gEnabled = false; return kNoErr; }
 
-static ASErr ASAPI PlayActionEvent(const char* name, ActionDialogStatus, AIActionParamValueRef)
+static AIErr GetCommandIDFromName(const char* name, AICommandID* id)
 {
-    if (strcmp(name, "adobe_group") == 0) ++gNativeGroups;
+    if (!gKnowsGroup || strcmp(name, "group") != 0) return kBadParameterErr;
+    *id = kGroupId;
+    return kNoErr;
+}
+
+static AIErr InvokeMenuAction(AICommandID id)
+{
+    if (id == kGroupId) ++gNativeGroups;
     return gNativeResult;
 }
+
+static AIErr HasTextFocus(AIBoolean* focus) { *focus = gTyping; return kNoErr; }
 
 /* --------------------------------------------------------------- cases -- */
 
@@ -174,7 +189,7 @@ static std::string Tree(const ArtObject* a)
 
 struct Drawing
 {
-    ArtObject *one, *two, *a, *b, *c, *g, *d, *e, *compound, *hole, *rim;
+    ArtObject *one, *two, *a, *b, *c, *g, *d, *e, *compound, *hole, *rim, *h, *f;
     Drawing()
     {
         gAll.clear();
@@ -190,6 +205,9 @@ struct Drawing
         rim = Add("rim", kPathArt, compound);
         two = Add("two", kGroupArt, nullptr, true);
         c = Add("c", kPathArt, two);
+        h = Add("h", kGroupArt, two);
+        f = Add("f", kPathArt, h);
+        Add("i", kPathArt, h);
     }
     void Ready() { Settle(one); Settle(two); }
 };
@@ -211,7 +229,8 @@ int main()
     static AIMdMemorySuite      memory = {};
     static AIPreferenceSuite    preference = {};
     static AIMenuSuite          menu = {};
-    static AIActionManagerSuite action = {};
+    static AICommandManagerSuite command = {};
+    static AIDocumentSuite      document = {};
     art.GetArtType = GetArtType;
     art.GetArtParent = GetArtParent;
     art.IsArtLayerGroup = IsArtLayerGroup;
@@ -226,13 +245,16 @@ int main()
     preference.GetBooleanPreference = GetBooleanPreference;
     menu.EnableItem = EnableItem;
     menu.DisableItem = DisableItem;
-    action.PlayActionEvent = PlayActionEvent;
+    menu.InvokeMenuAction = InvokeMenuAction;
+    command.GetCommandIDFromName = GetCommandIDFromName;
+    document.HasTextFocus = HasTextFocus;
     sAIArt = &art;
     sAIMatchingArt = &matching;
     sAIMdMemory = &memory;
     sAIPreference = &preference;
     sAIMenu = &menu;
-    sAIActionManager = &action;
+    sAICommandManager = &command;
+    sAIDocument = &document;
 
     SubgroupPlugin plugin(nullptr);
     plugin.fGroupCmdMenu = reinterpret_cast<AIMenuItemHandle>(1);
@@ -248,6 +270,7 @@ int main()
         const ASErr err = plugin.DoGroup();
         std::string s = gEnabled ? "on, " : "off, ";
         if (err) s += "error, ";
+        if (gNativeGroups > 1) s += "more than once, ";
         return s + (gNativeGroups ? "native" : Tree(x.one));
     };
     const std::string same = "one(a b g(d e) compound(hole rim))";
@@ -262,6 +285,7 @@ int main()
 
     { Drawing x; PickWhole(x.a); PickWhole(x.c); Expect("paths of two layers", down(x), "on, native"); }
     { Drawing x; PickWhole(x.a); PickWhole(x.d); Expect("a loose path and a path of a group", down(x), "on, native"); }
+    { Drawing x; PickWhole(x.d); PickWhole(x.f); Expect("paths of two groups", down(x), "on, native"); }
     { Drawing x; PickPart(x.a); Expect("part of one path", down(x), "on, native"); }
     { Drawing x; PickPart(x.a); PickPart(x.b); Expect("parts of two paths", down(x), "on, native"); }
     { Drawing x; PickWhole(x.a); PickPart(x.b); Expect("a path and part of another", down(x), "on, native"); }
@@ -269,9 +293,18 @@ int main()
     { Drawing x; PickWhole(x.hole); Expect("one path of a compound path", down(x), "on, native"); }
 
     { Drawing x; PickPart(x.a); gNativeResult = kBadParameterErr;
-      Expect("a refusal by Illustrator stays silent", down(x), "on, native"); gNativeResult = kNoErr; }
-    { Drawing x; PickPart(x.a); sAIActionManager = nullptr;
-      Expect("without the action suite nothing happens", down(x), "on, " + same); sAIActionManager = &action; }
+      Expect("a refusal by Illustrator adds no error", down(x), "on, native"); gNativeResult = kNoErr; }
+    { Drawing x; PickPart(x.a); sAICommandManager = nullptr;
+      Expect("without the command suite nothing happens", down(x), "on, " + same); sAICommandManager = &command; }
+    { Drawing x; PickPart(x.a); gKnowsGroup = false;
+      Expect("without a Group command nothing happens", down(x), "on, " + same); gKnowsGroup = true; }
+
+    { Drawing x; PickPart(x.a); gTyping = true;
+      Expect("part of an object while text is edited", down(x), "off, " + same); gTyping = false; }
+    { Drawing x; PickWhole(x.a); gTyping = true;
+      Expect("a whole object while text is edited", down(x), "off, " + same); gTyping = false; }
+    { Drawing x; PickPart(x.a); sAIDocument = nullptr;
+      Expect("without the document suite it groups as usual", down(x), "on, native"); sAIDocument = &document; }
 
     { Drawing x; PickPart(x.a); x.Ready();
       AIMenuMessage message = {};

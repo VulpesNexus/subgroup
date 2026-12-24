@@ -14,7 +14,7 @@
 #include "IllustratorSDK.h"
 #include "SubgroupPlugin.h"
 #include "AIMenuCommandNotifiers.h"
-#include "AIObjectAction.h"
+#include "AIMenuCommandString.h"
 
 #include <vector>
 #include <cstdio>
@@ -408,7 +408,7 @@ ASErr SubgroupPlugin::UpdateMenuItem(AIMenuMessage* message)
         CollectTopLevelSelection(targets);
 
         /* Nest Down hands objects picked only in part to Illustrator, so they
-           are enough to act on. Nest Up leaves them out. */
+           are enough to act on. */
         const bool partly = message->menuItem == fGroupCmdMenu && AnyPartlySelectedObject();
         AIBoolean enable = partly || !targets.empty();
 
@@ -423,6 +423,8 @@ ASErr SubgroupPlugin::UpdateMenuItem(AIMenuMessage* message)
                 enable = AugmentedNestingOn() && firstChild != nullptr;
             }
         }
+
+        if (message->menuItem == fGroupCmdMenu && EditingText()) enable = false;
 
         if (enable) sAIMenu->EnableItem(message->menuItem);
         else        sAIMenu->DisableItem(message->menuItem);
@@ -517,7 +519,11 @@ void SubgroupPlugin::CollectTopLevelSelection(std::vector<AIArtHandle>& out)
 }
 
 /* A partly selected group only says that something inside it is selected, so
-   groups do not count. Paths, compound paths, and text do. */
+   groups do not count. Every other object does.
+
+   AIArt.h says that a path with only some segments selected belongs here too.
+   Illustrator 2026 and 2027 set kArtFullySelected on such a path all the same,
+   at least when a script selects the segments, and GroupItems then takes it. */
 bool SubgroupPlugin::AnyPartlySelectedObject()
 {
     AIArtHandle** sel = nullptr;
@@ -539,15 +545,27 @@ bool SubgroupPlugin::AnyPartlySelectedObject()
     return found;
 }
 
-/* The error is logged and dropped: Object > Group is silent when it cannot act,
-   and an error returned from here would raise an alert. */
+bool SubgroupPlugin::EditingText()
+{
+    AIBoolean focus = false;
+    return sAIDocument != nullptr && sAIDocument->HasTextFocus(&focus) == kNoErr && focus;
+}
+
+/* The menu command, not the "adobe_group" action. Illustrator says itself why it
+   cannot group a selection, such as objects from two different groups, and a
+   played action that fails adds a second alert, whatever its dialog setting.
+
+   The error is logged and dropped for the same reason: returned from here, it
+   would raise one more. */
 ASErr SubgroupPlugin::NativeGroup()
 {
-    if (sAIActionManager == nullptr) {
-        SGLog("  no action suite; leaving it alone");
+    AICommandID group = 0;
+    if (sAICommandManager == nullptr ||
+        sAICommandManager->GetCommandIDFromName(kGroupCommandStr, &group) != kNoErr || group == 0) {
+        SGLog("  Object > Group not found; leaving it alone");
         return kNoErr;
     }
-    ASErr e = sAIActionManager->PlayActionEvent(kAIGroupSelectionAction, kDialogOff, nullptr);
+    ASErr e = sAIMenu->InvokeMenuAction(group);
     SGLog("  handed to Object > Group, err=%d", (int) e);
     return kNoErr;
 }
@@ -555,6 +573,10 @@ ASErr SubgroupPlugin::NativeGroup()
 /* Everything Ctrl+G should do. */
 ASErr SubgroupPlugin::DoGroup()
 {
+    /* The shortcut may arrive while text is being edited, and there is nothing to
+       group then. */
+    if (EditingText()) return kNoErr;
+
     if (AnyPartlySelectedObject()) return NativeGroup();
 
     std::vector<AIArtHandle> targets;
@@ -592,9 +614,10 @@ ASErr SubgroupPlugin::DoGroup()
         }
     }
 
-    /* Objects from several layers or groups. GroupItems leaves those alone and
-       Object > Group does not, so it has to be asked, or giving Nest Down its
-       shortcut would take that grouping away. */
+    /* Objects with different parents. GroupItems leaves those alone. Object >
+       Group takes them from different layers and refuses them from different
+       groups with an alert, so it is asked, or giving Nest Down its shortcut
+       would take the first away and leave the second unexplained. */
     AIArtHandle parent = nullptr;
     sAIArt->GetArtParent(targets[0], &parent);
     for (size_t i = 1; i < targets.size(); ++i) {

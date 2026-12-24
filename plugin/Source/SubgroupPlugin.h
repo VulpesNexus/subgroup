@@ -115,13 +115,16 @@ private:
         anything nested inside another selected object. */
     static void CollectTopLevelSelection(std::vector<AIArtHandle>& out);
 
-    /** True when an object is picked only in part, such as one segment of a path
-        with the Direct Selection tool. CollectTopLevelSelection leaves such an
-        object out, and Object > Group takes the whole of it. */
+    /** True when an object other than a group is selected without
+        kArtFullySelected, such as a compound path with one of its paths picked.
+        CollectTopLevelSelection leaves such an object out. */
     static bool AnyPartlySelectedObject();
 
+    /** True while text is being edited. */
+    static bool EditingText();
+
     /** Illustrator's own Object > Group, for the selections GroupItems does not
-        cover. */
+        cover. When Illustrator refuses one, its alert says why. */
     static ASErr NativeGroup();
 
     /** Everything Ctrl+G should do: nest when the selection is a whole group,

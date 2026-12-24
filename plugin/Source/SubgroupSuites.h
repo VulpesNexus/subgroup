@@ -17,8 +17,9 @@
 #include "IllustratorSDK.h"
 #include "Suites.hpp"
 
-#include "AIActionManager.h"
 #include "AIArt.h"
+#include "AICommandManager.h"
+#include "AIDocument.h"
 #include "AIMatchingArt.h"
 #include "AIMdMemory.h"
 #include "AIMenu.h"
@@ -46,6 +47,10 @@ extern "C" AIUnicodeStringSuite*    sAIUnicodeString;
 // own dialogs in. A host without it still loads the plugin, and the dialog
 // falls back to the system colors.
 extern "C" AIUIThemeSuite*          sAIUITheme;
-extern "C" AIActionManagerSuite*    sAIActionManager;
+
+// Optional as well. The first leads to Illustrator's own Group command, and
+// the second says whether text is being edited.
+extern "C" AICommandManagerSuite*   sAICommandManager;
+extern "C" AIDocumentSuite*         sAIDocument;
 
 #endif /* __SUBGROUPSUITES_H__ */
