@@ -40,7 +40,7 @@ Everything is under *Object > Subgroup*.
 
 Commands gray out when they do not apply. *Align Group To Selected* needs exactly one child of one group selected — a whole group singles out nothing, and picks spread across two groups are ambiguous. Partial selection counts, so the *Direct Selection* tool works.
 
-Ancestors of a new group are always re-expanded regardless of the toggle. Native grouping collapses the *topmost* ancestor rather than the new group, so artwork several levels down appears to vanish from the *Layers* panel. The exception is a selection that *Nest Down* hands to Illustrator, because it spans several layers or groups or holds an object picked only in part: Illustrator folds the panel its own way there, whatever the toggle says.
+Ancestors of a new group are always re-expanded regardless of the toggle. Native grouping collapses the *topmost* ancestor rather than the new group, so artwork several levels down appears to vanish from the *Layers* panel. The exception is a selection that *Nest Down* hands to Illustrator's own *Group* command, because it spans several layers or holds only part of an object, such as one path of a compound path: Illustrator folds the panel its own way there, whatever the toggle says.
 
 ### Shortcuts
 
@@ -77,7 +77,8 @@ The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that lo
 
 - A click on nested art still resolves to the outermost group. This changes structure, not what a selection means — the rule lives upstream of the commands, and [nothing can reach it](docs/why-illustrator-declines.md).
 - Locked or hidden art cannot be reparented or moved. *Nest Down* stays silent about it, matching vanilla; *Align Group To Selected* skips those siblings.
-- *Nest Up* needs all selected objects to share one parent, and it leaves out objects picked only in part with the *Direct Selection* tool. Illustrator's own *Group* command handles both cases, and *Nest Down* hands them to it.
+- Objects inside different groups cannot be grouped together. Illustrator refuses them with an alert, and *Nest Down* passes them on to Illustrator, which answers the same way.
+- *Nest Up* needs all selected objects to share one parent, and otherwise does nothing. *Nest Down* also groups objects from different layers, through Illustrator's own *Group* command.
 - Windows x64 only as built. ARM64 configurations exist but are untested, as is macOS.
 
 ## Also here
