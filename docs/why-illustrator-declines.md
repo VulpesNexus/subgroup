@@ -22,7 +22,7 @@ Driving the live application and reading back what the selection model actually 
 | One child of a 2-object group | `len=1 [PathItem]` | single-child group created |
 | Two top-level items forming an entire *layer* | `len=2 [PathItem, PathItem]` | group created |
 
-The third row kills the "needs three objects" theory: a three-object group is just as stuck as a two-object one when you select all of it. The real rule is:
+The second row kills the "needs three objects" theory: a three-object group is just as stuck as a two-object one when you select all of it. The real rule is:
 
 > **A selection consisting of every child of a group is a selection of the group itself.**
 
