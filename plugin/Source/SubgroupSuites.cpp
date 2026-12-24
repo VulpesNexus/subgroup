@@ -24,6 +24,7 @@ extern "C" {
     AITransformArtSuite*    sAITransformArt     = nullptr;
     AIUnicodeStringSuite*   sAIUnicodeString    = nullptr;
     AIUIThemeSuite*         sAIUITheme          = nullptr;
+    AIActionManagerSuite*   sAIActionManager    = nullptr;
 };
 
 ImportSuite gImportSuites[] =
@@ -41,6 +42,7 @@ ImportSuite gImportSuites[] =
     // leaves the pointer null and the plugin still loads.
     nullptr,                kStartOptionalSuites,       nullptr,
     kAIUIThemeSuite,        kAIUIThemeVersion,          &sAIUITheme,
+    kAIActionManagerSuite,  kAIActionManagerVersion,    &sAIActionManager,
 
     nullptr, kEndAllSuites, nullptr
 };

@@ -17,6 +17,7 @@
 #include "IllustratorSDK.h"
 #include "Suites.hpp"
 
+#include "AIActionManager.h"
 #include "AIArt.h"
 #include "AIMatchingArt.h"
 #include "AIMdMemory.h"
@@ -45,5 +46,6 @@ extern "C" AIUnicodeStringSuite*    sAIUnicodeString;
 // own dialogs in. A host without it still loads the plugin, and the dialog
 // falls back to the system colors.
 extern "C" AIUIThemeSuite*          sAIUITheme;
+extern "C" AIActionManagerSuite*    sAIActionManager;
 
 #endif /* __SUBGROUPSUITES_H__ */

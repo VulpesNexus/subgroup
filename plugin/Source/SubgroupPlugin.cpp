@@ -14,6 +14,7 @@
 #include "IllustratorSDK.h"
 #include "SubgroupPlugin.h"
 #include "AIMenuCommandNotifiers.h"
+#include "AIObjectAction.h"
 
 #include <vector>
 #include <cstdio>
@@ -24,6 +25,7 @@
 /* The About dialog. Kept in a file of its own, free of Illustrator types, so it
    can also be built into tools/AboutHarness and actually looked at. */
 #include "SubgroupAbout.h"
+#include "HostLook.h"
 #endif
 
 /* Diagnostic log. A plugin has no console, and guessing at which step fails is
@@ -141,6 +143,15 @@ ASErr SubgroupPlugin::StartupPlugin(SPInterfaceMessage* message)
     DumpMenus();
 #endif
     return error;
+}
+
+/* The About window adds a typeface to the process the first time it opens. */
+ASErr SubgroupPlugin::ShutdownPlugin(SPInterfaceMessage* message)
+{
+#ifdef WIN_ENV
+    hostlook::ReleaseFont();
+#endif
+    return Plugin::ShutdownPlugin(message);
 }
 
 ASErr SubgroupPlugin::AddNotifiers(SPInterfaceMessage* message)
@@ -396,11 +407,14 @@ ASErr SubgroupPlugin::UpdateMenuItem(AIMenuMessage* message)
         std::vector<AIArtHandle> targets;
         CollectTopLevelSelection(targets);
 
-        AIBoolean enable = !targets.empty();
+        /* Nest Down hands objects picked only in part to Illustrator, so they
+           are enough to act on. Nest Up leaves them out. */
+        const bool partly = message->menuItem == fGroupCmdMenu && AnyPartlySelectedObject();
+        AIBoolean enable = partly || !targets.empty();
 
         /* Nest Down on a lone group additionally needs the toggle on and the
            group to have something in it. */
-        if (enable && message->menuItem == fGroupCmdMenu && targets.size() == 1) {
+        if (enable && !partly && message->menuItem == fGroupCmdMenu && targets.size() == 1) {
             short type = -99;
             sAIArt->GetArtType(targets[0], &type);
             if (type == kGroupArt) {
@@ -502,9 +516,47 @@ void SubgroupPlugin::CollectTopLevelSelection(std::vector<AIArtHandle>& out)
     sAIMdMemory->MdMemoryDisposeHandle(reinterpret_cast<AIMdMemoryHandle>(sel));
 }
 
+/* A partly selected group only says that something inside it is selected, so
+   groups do not count. Paths, compound paths, and text do. */
+bool SubgroupPlugin::AnyPartlySelectedObject()
+{
+    AIArtHandle** sel = nullptr;
+    ai::int32 nSel = 0;
+    if (sAIMatchingArt->GetSelectedArt(&sel, &nSel) != kNoErr || sel == nullptr)
+        return false;
+
+    bool found = false;
+    for (ai::int32 i = 0; i < nSel && !found; ++i) {
+        short type = kGroupArt;
+        if (sAIArt->GetArtType((*sel)[i], &type) != kNoErr || type == kGroupArt) continue;
+
+        ai::int32 attr = 0;
+        if (sAIArt->GetArtUserAttr((*sel)[i], kArtFullySelected, &attr) != kNoErr) continue;
+        found = (attr & kArtFullySelected) == 0;
+    }
+
+    sAIMdMemory->MdMemoryDisposeHandle(reinterpret_cast<AIMdMemoryHandle>(sel));
+    return found;
+}
+
+/* The error is logged and dropped: Object > Group is silent when it cannot act,
+   and an error returned from here would raise an alert. */
+ASErr SubgroupPlugin::NativeGroup()
+{
+    if (sAIActionManager == nullptr) {
+        SGLog("  no action suite; leaving it alone");
+        return kNoErr;
+    }
+    ASErr e = sAIActionManager->PlayActionEvent(kAIGroupSelectionAction, kDialogOff, nullptr);
+    SGLog("  handed to Object > Group, err=%d", (int) e);
+    return kNoErr;
+}
+
 /* Everything Ctrl+G should do. */
 ASErr SubgroupPlugin::DoGroup()
 {
+    if (AnyPartlySelectedObject()) return NativeGroup();
+
     std::vector<AIArtHandle> targets;
     CollectTopLevelSelection(targets);
     SGLog("DoGroup: targets=%d", (int) targets.size());
@@ -538,6 +590,16 @@ ASErr SubgroupPlugin::DoGroup()
             SGLog("  NestContents err=%d", (int) e);
             return e;
         }
+    }
+
+    /* Objects from several layers or groups. GroupItems leaves those alone and
+       Object > Group does not, so it has to be asked, or giving Nest Down its
+       shortcut would take that grouping away. */
+    AIArtHandle parent = nullptr;
+    sAIArt->GetArtParent(targets[0], &parent);
+    for (size_t i = 1; i < targets.size(); ++i) {
+        AIArtHandle p = nullptr;
+        if (sAIArt->GetArtParent(targets[i], &p) != kNoErr || p != parent) return NativeGroup();
     }
 
     return GroupItems(targets);

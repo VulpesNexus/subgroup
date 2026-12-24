@@ -49,6 +49,7 @@ public:
 protected:
     virtual ASErr Message(char* caller, char* selector, void* message);
     virtual ASErr StartupPlugin(SPInterfaceMessage* message);
+    virtual ASErr ShutdownPlugin(SPInterfaceMessage* message);
     virtual ASErr Notify(AINotifierMessage* message);
     virtual ASErr GoMenuItem(AIMenuMessage* message);
     virtual ASErr UpdateMenuItem(AIMenuMessage* message);
@@ -113,6 +114,15 @@ private:
     /** The outermost selected objects, ignoring the layer's backing group and
         anything nested inside another selected object. */
     static void CollectTopLevelSelection(std::vector<AIArtHandle>& out);
+
+    /** True when an object is picked only in part, such as one segment of a path
+        with the Direct Selection tool. CollectTopLevelSelection leaves such an
+        object out, and Object > Group takes the whole of it. */
+    static bool AnyPartlySelectedObject();
+
+    /** Illustrator's own Object > Group, for the selections GroupItems does not
+        cover. */
+    static ASErr NativeGroup();
 
     /** Everything Ctrl+G should do: nest when the selection is a whole group,
         otherwise group the selection the way Illustrator would have. */

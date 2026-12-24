@@ -33,7 +33,7 @@ Everything is under *Object > Subgroup*.
 
 Commands gray out when they do not apply. *Align Group To Selected* needs exactly one child of one group selected — a whole group singles out nothing, and picks spread across two groups are ambiguous. Partial selection counts, so the *Direct Selection* tool works.
 
-Ancestors of a new group are always re-expanded regardless of the toggle. Native grouping collapses the *topmost* ancestor rather than the new group, so artwork several levels down appears to vanish from the *Layers* panel.
+Ancestors of a new group are always re-expanded regardless of the toggle. Native grouping collapses the *topmost* ancestor rather than the new group, so artwork several levels down appears to vanish from the *Layers* panel. The exception is a selection that *Nest Down* hands to Illustrator, because it spans several layers or groups or holds an object picked only in part: Illustrator folds the panel its own way there, whatever the toggle says.
 
 ### Shortcuts
 
@@ -53,13 +53,15 @@ The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that lo
 
 *tools\AboutHarness\build.cmd* builds the *About* dialog as a standalone executable, which is the only way to look at it outside Illustrator.
 
+*tests\nest-down.ps1* checks which selections *Nest Down* groups itself and which it hands to Illustrator. It needs the SDK, but not Illustrator.
+
 *tools\package.ps1* assembles the release zip from tracked files, taking the version from *VERSION* and refusing to run if *install\Subgroup.aip* was built from a different one.
 
 ## Limits
 
 - A click on nested art still resolves to the outermost group. This changes structure, not what a selection means — the rule lives upstream of the commands, and [nothing can reach it](docs/why-illustrator-declines.md).
 - Locked or hidden art cannot be reparented or moved. *Nest Down* stays silent about it, matching vanilla; *Align Group To Selected* skips those siblings.
-- *Nest Up* needs all selected objects to share one parent. Illustrator's own *Group* command already handles a cross-container selection, so that case is left alone.
+- *Nest Up* needs all selected objects to share one parent, and it leaves out objects picked only in part with the *Direct Selection* tool. Illustrator's own *Group* command handles both cases, and *Nest Down* hands them to it.
 - Windows x64 only as built. ARM64 configurations exist but are untested, as is macOS.
 
 ## Also here

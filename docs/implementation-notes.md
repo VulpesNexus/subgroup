@@ -45,6 +45,8 @@ Menu *groups* control separators, not sequence. Items appear in the order they a
 
 **"Did the command act?" cannot be answered by first-child identity.** Grouping a subset puts the new group at the topmost selected index, which is often not zero, so the first child is unchanged and a plugin wrongly concludes the command declined — adding a spurious level to ordinary grouping. The discriminator is `kArtFullySelected`.
 
+**`kArtFullySelected` also drops objects that were plainly picked.** A path with one segment selected by the *Direct Selection* tool does not carry it, and *Object > Group* takes the whole path all the same. *Nest Down* therefore looks for such objects first and plays Illustrator's own `adobe_group` action when it finds one. It does the same when the picked objects have different parents. Up to 1.0.5 both cases did nothing, or grouped fewer objects than Illustrator would.
+
 **`GetMatchingArt` with `kArtSelectedTopLevelGroups` returned nothing** here (`err=0, n=0`), which is why the top level of the selection is derived from `GetSelectedArt` by hand.
 
 **Key art does not survive a hand-made selection change.** Illustrator cancels it on every one, so a one-shot `SetKeyArt` never reaches the moment the user opens *Align*. This is invisible to a scripted test, because setting `app.selection` from the DOM does not cancel key art the way clicking does.
