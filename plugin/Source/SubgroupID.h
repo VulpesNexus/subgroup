@@ -107,8 +107,6 @@
 /* A second group inside the same submenu, carrying a separator above it, so the
    toggles are visually divided from the commands. */
 #define kSubgroupOptionsMenuGroup   "Subgroup Options Group"
-#define kSubgroupSDKString          "SDK"
-#define kSDKMenuGroup               "SDK Group"
 /* Nest Down and Nest Up are deliberately mirrored, because the operations
    mirror each other: Down puts the new level inside the selected group, Up puts
    it around. "Nest Whole Groups" says what the toggle actually governs - whether

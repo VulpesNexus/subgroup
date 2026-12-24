@@ -35,7 +35,8 @@ void FixupReload(Plugin* plugin);
     case this plugin exists for.
 
     The shortcut is left to the user's keyboard set. The plugin deliberately
-    does not call SetItemCmd - see AddMenus for why that is worse than useless.
+    does not call SetItemCmd - see docs/implementation-notes.md for why that is
+    worse than useless.
 */
 class SubgroupPlugin : public Plugin
 {
@@ -121,9 +122,8 @@ private:
     ASErr DoWrap();
 
     /** The About box, carrying the license notice the GPL asks an interactive
-        program to show. Windows' task dialog where it is available, since it is
-        the only dialog reachable from here that can hold a clickable link;
-        AIUserSuite::MessageAlert otherwise. */
+        program to show. The dialog in SubgroupAbout.cpp, or
+        AIUserSuite::MessageAlert when it cannot be created. */
     static void ShowAboutBox();
 
 

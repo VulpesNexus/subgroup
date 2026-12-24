@@ -131,8 +131,8 @@ ASErr SubgroupPlugin::StartupPlugin(SPInterfaceMessage* message)
     gSGLogEnabled = GetFlag(kSubgroupPrefDebugLog) ? true : false;
 #endif
 
-    /* Notifiers first: they are what makes the anchor work, and a menu
-       placement problem must not be able to take them down. */
+    /* Notifiers first, so a menu placement problem cannot take them down.
+       No command depends on them anymore; see the note after Notify(). */
     error = this->AddNotifiers(message);
     if (error) return error;
 
@@ -673,13 +673,13 @@ void SubgroupPlugin::SettleDisclosure(AIArtHandle newGroup) const
    a plain OS alert with one run of unstyled text and no links. */
 
 #ifdef WIN_ENV
-/* Illustrator's own dialog colours, turned into the plain struct the dialog
+/* Illustrator's own dialog colors, turned into the plain struct the dialog
    takes. This is the seam: the host is asked here, so SubgroupAbout.cpp still
    compiles without a line of Illustrator in it and tools/AboutHarness can go on
    building the same file.
 
-   Anything missing leaves the default in place, which is the system colour --
-   the right fallback, because a guessed dark grey over a light host looks worse
+   Anything missing leaves the default in place, which is the system color --
+   the right fallback, because a guessed dark gray over a light host looks worse
    than not theming at all. */
 static SubgroupAboutTheme AboutThemeFromHost()
 {
@@ -951,7 +951,7 @@ static void SGLogArt(const char* label, AIArtHandle art)
           (void*) art);
 }
 
-/* Measures a gesture instead of theorising about it: what does Illustrator
+/* Measures a gesture instead of theorizing about it: what does Illustrator
    consider selected, fully selected, and targeted right now?
 
    This is the instrument for the alignment question. The anchor has to come

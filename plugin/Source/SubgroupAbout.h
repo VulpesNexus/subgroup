@@ -39,7 +39,7 @@ struct SubgroupAboutTheme
     COLORREF link;       /**< Link text, which a SysLink otherwise picks itself. */
 
     /** The OK button. A stock button is painted by the visual styles and no
-        message recolours it, so on a dark panel it stays a white slab. When
+        message recolors it, so on a dark panel it stays a white slab. When
         `ownerDrawButton` is true the dialog paints it in these colors instead. */
     bool     ownerDrawButton;
     COLORREF button;

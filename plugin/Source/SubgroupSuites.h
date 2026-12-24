@@ -41,9 +41,9 @@ extern "C" AITransformArtSuite*     sAITransformArt;
    is still included above, for the suite's own declarations. */
 extern "C" AIUnicodeStringSuite*    sAIUnicodeString;
 
-// Optional: it tells the About dialog what colours Illustrator is drawing its
+// Optional: it tells the About dialog what colors Illustrator is drawing its
 // own dialogs in. A host without it still loads the plugin, and the dialog
-// falls back to the system colours.
+// falls back to the system colors.
 extern "C" AIUIThemeSuite*          sAIUITheme;
 
 #endif /* __SUBGROUPSUITES_H__ */

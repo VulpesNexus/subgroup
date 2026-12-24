@@ -189,10 +189,10 @@ void FillBody(HWND dlg, const SubgroupAboutTheme& theme, bool hostFont)
     es.pfnCallback = RtfReader;
     SendMessageW(body, EM_STREAMIN, SF_RTF, reinterpret_cast<LPARAM>(&es));
 
-    /* The RTF above names no colours, so every run came in as the control's
+    /* The RTF above names no colors, so every run came in as the control's
        default black -- which is unreadable once the panel behind it is dark.
-       Applying one character format over the whole text recolours it without
-       putting a colour table in the prose, where it would have to be kept in
+       Applying one character format over the whole text recolors it without
+       putting a color table in the prose, where it would have to be kept in
        step with the theme by hand. */
     CHARFORMAT2W cf;
     ZeroMemory(&cf, sizeof(cf));
@@ -392,10 +392,10 @@ INT_PTR CALLBACK AboutProc(HWND dlg, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_NOTIFY: {
         const NMHDR* hdr = reinterpret_cast<const NMHDR*>(lParam);
 
-        /* A SysLink draws its link text in a colour of its own choosing, which
+        /* A SysLink draws its link text in a color of its own choosing, which
            no WM_CTLCOLORSTATIC reaches: the default is a blue picked to sit on
            white, and on a dark panel it is barely legible. Custom draw is the
-           only hook that recolours it. */
+           only hook that recolors it. */
         if (hdr != nullptr && hdr->code == NM_CUSTOMDRAW && st != nullptr &&
             (hdr->idFrom == IDC_ABOUT_TITLE || hdr->idFrom == IDC_ABOUT_ATTRIB ||
              hdr->idFrom == IDC_ABOUT_LEGAL)) {
