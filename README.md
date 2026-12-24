@@ -43,13 +43,22 @@ The plugin never touches your keyboard set itself — [it cannot, safely](docs/i
 
 ## Build
 
-Visual Studio 2022 (*v143*) against the Illustrator 2026 SDK. The project holds no machine-specific path, so give it the SDK location one of three ways: a */p:AISDK="&lt;path&gt;"* switch, an *AISDK* environment variable, or an untracked *plugin\AISDK.props*. With none set the build stops with a readable message.
+Visual Studio 2022 (*v143*) against the Illustrator 2026 or 2027 SDK. The project holds no machine-specific path, so give it the SDK location one of three ways: a */p:AISDK="&lt;path&gt;"* switch, an *AISDK* environment variable, or an untracked *plugin\AISDK.props*. With none set the build stops with a readable message.
 
 ```
 msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AISDK="<path to SDK>"
 ```
 
-The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that loads into 30.7 — the v30 SDK from the Adobe Developer Console is required.
+The plugin is then *plugin\output\win\x64\Release\Subgroup.aip*. To build an edition for each Illustrator, name its year as well, one build after the other:
+
+```
+msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AIEdition=2026 /p:AISDK="<path to the 2026 SDK>"
+msbuild plugin\Subgroup.vcxproj /p:Configuration=Release /p:Platform=x64 /p:AIEdition=2027 /p:AISDK="<path to the 2027 SDK>"
+```
+
+Each edition goes to a folder of its own, *plugin\output\2026\win\x64\Release* or *plugin\output\2027\win\x64\Release*. An SDK of another year is refused.
+
+The SDK is version-gated per suite, so a CS6 SDK cannot produce a plugin that loads into 30.7 — the v30 or v31 SDK from the Adobe Developer Console is required.
 
 *tools\AboutHarness\build.cmd* builds the *About* dialog as a standalone executable, which is the only way to look at it outside Illustrator.
 

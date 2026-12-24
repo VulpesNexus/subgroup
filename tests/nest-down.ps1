@@ -7,7 +7,7 @@
     sample framework, and runs it. The exit code is 0 when every case passes.
 
 .PARAMETER Sdk
-    The Adobe Illustrator 2026 SDK. The AISDK environment variable by default.
+    The Adobe Illustrator 2026 or 2027 SDK. The AISDK environment variable by default.
 #>
 [CmdletBinding()]
 param([string] $Sdk = $env:AISDK)
@@ -15,7 +15,7 @@ param([string] $Sdk = $env:AISDK)
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $Sdk) { throw 'Pass -Sdk, or set AISDK, to point at the Adobe Illustrator 2026 SDK.' }
+if (-not $Sdk) { throw 'Pass -Sdk, or set AISDK, to point at the Adobe Illustrator 2026 or 2027 SDK.' }
 if (-not (Test-Path -LiteralPath (Join-Path $Sdk 'illustratorapi\illustrator\AIArt.h'))) {
     throw "That does not look like a complete Illustrator SDK: $Sdk"
 }

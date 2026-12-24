@@ -33,6 +33,21 @@
   <Target Name="CheckAISDK" BeforeTargets="PrepareForBuild" Condition="'$(AISDK)'==''">
     <Error Text="AISDK is not set. Pass /p:AISDK=&quot;&lt;path to the Adobe Illustrator SDK&gt;&quot;, set an AISDK environment variable, or create plugin\AISDK.props. See README.md." />
   </Target>
+  <!-- AIEdition is the year of an edition, 2026 or 2027, and gives that
+       edition's build a folder of its own under output\. Without it nothing
+       changes. The SDK has to be the one of that year: its own header says
+       which interface it is for, 30 being 2026 and 31 being 2027. -->
+  <PropertyGroup>
+    <EditionDir Condition="'$(AIEdition)'!=''">$(AIEdition)\</EditionDir>
+  </PropertyGroup>
+  <Target Name="CheckAIEdition" BeforeTargets="PrepareForBuild" DependsOnTargets="CheckAISDK" Condition="'$(AIEdition)'!=''">
+    <PropertyGroup>
+      <AITypesText>$([System.IO.File]::ReadAllText('$(AISDK)\illustratorapi\illustrator\AITypes.h'))</AITypesText>
+      <AISDKInterface>$([System.Text.RegularExpressions.Regex]::Match($(AITypesText), '(?&lt;=#define\s+kPluginInterfaceVersion\s+kPluginInterfaceVersion)\d\d'))</AISDKInterface>
+      <AISDKYear Condition="'$(AISDKInterface)'!=''">$([MSBuild]::Add(1996, $(AISDKInterface)))</AISDKYear>
+    </PropertyGroup>
+    <Error Condition="'$(AISDKYear)'!='$(AIEdition)'" Text="The $(AIEdition) edition needs the Illustrator $(AIEdition) SDK, but AISDK points at the one for '$(AISDKYear)'." />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
@@ -80,16 +95,16 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.40219.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">output\win\$(Platform)\$(Configuration)\</OutDir>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">output\win\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">output\objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">output\objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">output\$(EditionDir)win\$(Platform)\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">output\$(EditionDir)win\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">output\$(EditionDir)objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">output\$(EditionDir)objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</LinkIncremental>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">output\win\$(Platform)\$(Configuration)\</OutDir>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">output\win\$(Platform)\$(Configuration)\</OutDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">output\objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">output\objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">output\$(EditionDir)win\$(Platform)\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">output\$(EditionDir)win\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">output\$(EditionDir)objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">output\$(EditionDir)objects\$(Platform)\Subgroup\$(Configuration)\</IntDir>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</LinkIncremental>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">true</LinkIncremental>
     <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
@@ -144,7 +159,7 @@
       <AdditionalIncludeDirectories>.\Source;Source;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <OutputFile>output\win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
+      <OutputFile>output\$(EditionDir)win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <ManifestFile>$(IntDir)$(TargetFileName).intermediate.manifest</ManifestFile>
       <ModuleDefinitionFile>$(AISDK)\samplecode\common\win\PluginMain.def</ModuleDefinitionFile>
@@ -201,7 +216,7 @@
       <AdditionalIncludeDirectories>.\Source;Source;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <OutputFile>output\win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
+      <OutputFile>output\$(EditionDir)win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <ManifestFile>$(IntDir)$(TargetFileName).intermediate.manifest</ManifestFile>
       <ModuleDefinitionFile>$(AISDK)\samplecode\common\win\PluginMain.def</ModuleDefinitionFile>
@@ -258,7 +273,7 @@
       <AdditionalIncludeDirectories>.\Source;Source;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <OutputFile>output\win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
+      <OutputFile>output\$(EditionDir)win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <ManifestFile>$(IntDir)$(TargetFileName).intermediate.manifest</ManifestFile>
       <ModuleDefinitionFile>$(AISDK)\samplecode\common\win\PluginMain.def</ModuleDefinitionFile>
@@ -315,7 +330,7 @@
       <AdditionalIncludeDirectories>.\Source;Source;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;$(AISDK)\samplecode\common\win;$(AISDK)\samplecode\common\includes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <OutputFile>output\win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
+      <OutputFile>output\$(EditionDir)win\$(Platform)\$(Configuration)\Subgroup.aip</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <ManifestFile>$(IntDir)$(TargetFileName).intermediate.manifest</ManifestFile>
       <ModuleDefinitionFile>$(AISDK)\samplecode\common\win\PluginMain.def</ModuleDefinitionFile>
