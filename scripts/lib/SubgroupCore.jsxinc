@@ -8,7 +8,7 @@
 // <https://www.gnu.org/licenses/>, for the full text.
 
 /*
- * SubgroupCore.jsxinc — shared logic for the Subgroup scripts.
+ * SubgroupCore.jsxinc - shared logic for the Subgroup scripts.
  *
  * Everything here works on the Illustrator DOM directly. It never calls the
  * Group menu command, so the selection canonicalization that blocks Ctrl+G
@@ -24,7 +24,7 @@
  */
 
 /* Set true by anything standing in for a native keystroke. A reflex press of
-   Ctrl+G must never raise a dialog — vanilla Illustrator fails silently when
+   Ctrl+G must never raise a dialog - vanilla Illustrator fails silently when
    it cannot group, and a stand-in that nags would be worse than the problem
    it solves. */
 var SG_QUIET = false;
@@ -93,7 +93,7 @@ function sgLabel(item) {
     var h = Math.round(Math.abs(b[1] - b[3]));
     var kind = item.typename.replace(/Item$/, "");
     if (sgIsGroup(item)) kind += " of " + item.pageItems.length;
-    return kind + "  " + w + " × " + h + " pt";
+    return kind + "  " + w + " \u00D7 " + h + " pt";
 }
 
 function sgAllShareParent(items) {
@@ -145,8 +145,8 @@ function sgWrap(items) {
 /*
  * Add one level BELOW a group: a new group inside it holding everything it
  * currently contains. This is the operation Ctrl+G cannot express at all,
- * because reaching the state that would trigger it — every child selected
- * as individuals — is not representable in Illustrator's selection model.
+ * because reaching the state that would trigger it - every child selected
+ * as individuals - is not representable in Illustrator's selection model.
  */
 function sgNestContents(grp) {
     var kids = sgChildren(grp);
@@ -174,7 +174,8 @@ function sgActiveDoc() {
 
 function sgSelectionArray() {
     var sel = app.selection;
-    if (!sel || sel.length === 0) return [];
+    /* Selected characters come back as one TextRange, whose length counts characters. */
+    if (!sel || sel.typename === "TextRange" || sel.length === 0) return [];
     var out = [];
     for (var i = 0; i < sel.length; i++) {
         /* Text insertion points show up in selection as non-page-items. */
