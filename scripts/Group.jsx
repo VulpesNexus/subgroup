@@ -8,16 +8,16 @@
 // <https://www.gnu.org/licenses/>, for the full text.
 
 /*
- * Group — the augmented Ctrl+G.
+ * Group - the augmented Ctrl+G.
  *
- * Assign Ctrl+G to this script (Edit -> Keyboard Shortcuts -> Menu Commands ->
- * File -> Scripts -> Subgroup -> Group) and grouping starts working in the
+ * Assign Ctrl+G to this script (Edit > Keyboard Shortcuts > Menu Commands >
+ * File > Scripts > Subgroup > Group) and grouping starts working in the
  * cases Illustrator declines, with no change to any case it already handles.
  *
  * Design rules, because this stands in for a reflex keystroke:
  *
  *   1. Illustrator gets first refusal. Whenever the native command acts, the
- *      result IS vanilla — not an imitation of it. We only take over after
+ *      result IS vanilla - not an imitation of it. We only take over after
  *      watching it decline.
  *   2. Never raise a dialog. Vanilla fails silently when it cannot group.
  *   3. Never throw. A keystroke that errors is worse than one that does

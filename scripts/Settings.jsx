@@ -8,7 +8,7 @@
 // <https://www.gnu.org/licenses/>, for the full text.
 
 /*
- * Settings — the toggles. Written to app.preferences, so they survive restarts.
+ * Settings - the toggles. Written to app.preferences, so they survive restarts.
  */
 
 #include "lib/SubgroupCore.jsxinc"
@@ -45,9 +45,9 @@
     p2.spacing = 6;
 
     var rNest = p2.add("radiobutton", undefined,
-                       "Inside it  —  Group(A, B) → Group(Group(A, B))");
+                       "Inside it  \u2014  Group(A, B) \u2192 Group(Group(A, B))");
     var rWrap = p2.add("radiobutton", undefined,
-                       "Around it  —  Group(A, B) → Group(Group(A, B)) as a new outer group");
+                       "Around it  \u2014  Group(A, B) \u2192 Group(Group(A, B)) as a new outer group");
     var mode = sgPrefStr(SG_PREF_GROUPMODE, "nest");
     rNest.value = (mode !== "wrap");
     rWrap.value = (mode === "wrap");

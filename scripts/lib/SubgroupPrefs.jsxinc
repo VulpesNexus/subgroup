@@ -8,7 +8,7 @@
 // <https://www.gnu.org/licenses/>, for the full text.
 
 /*
- * SubgroupPrefs.jsxinc — persistent settings.
+ * SubgroupPrefs.jsxinc - persistent settings.
  *
  * app.preferences survives restarts, which is what makes a toggle a toggle
  * rather than a per-session mood.

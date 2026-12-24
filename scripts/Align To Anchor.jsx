@@ -8,7 +8,7 @@
 // <https://www.gnu.org/licenses/>, for the full text.
 
 /*
- * Align Inside Group — align objects to a chosen anchor, including the case
+ * Align Inside Group - align objects to a chosen anchor, including the case
  * Illustrator's Align panel cannot reach.
  *
  * The Align panel's "key object" is designated by clicking an already
@@ -39,7 +39,7 @@
     } else {
         sgAlert("Select a group, or two or more objects.\n\n" +
                 "Selecting a group lets you align its children to one of " +
-                "them — the case the Align panel cannot reach.");
+                "them \u2014 the case the Align panel cannot reach.");
         return;
     }
 
@@ -87,7 +87,7 @@
     dlg.margins = 16;
 
     dlg.add("statictext", undefined,
-            "Anchor — everything else moves to meet it. Aligning " +
+            "Anchor \u2014 everything else moves to meet it. Aligning " +
             source + ".");
 
     var labels = [];
